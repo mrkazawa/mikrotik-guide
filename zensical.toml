@@ -1,6 +1,7 @@
 [project]
 site_name = "MikroTik Guide"
 site_description = "A self-paced networking lab for three MikroTik RB951-2n routers."
+extra_css = ["stylesheets/screenshots.css"]
 nav = [
   { "Getting Started" = "index.md" },
   { "IP Addressing" = "ip-addressing.md" },
@@ -28,3 +29,6 @@ toggle.name = "Switch to light mode"
 [project.validation]
 invalid_links = true
 invalid_link_anchors = true
+
+[project.markdown_extensions]
+attr_list = {}
