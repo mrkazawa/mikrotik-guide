@@ -23,4 +23,10 @@ The R1 LAN uses a bridge called `bridge-lan`. The R3 wireless LAN uses a bridge 
 
 Continue with [IP Addressing](ip-addressing.md).
 
+## WinBox layout
+
+Use the sidebar on the left to follow each chapter's click map. The official screenshot below shows the WinBox 4 layout.
+
+[![WinBox 4 screenshot from MikroTik showing the toolbar, sidebar and work area](https://manual.mikrotik.com/assets/images/new_winbox_7_configuration_interface-61e958ebecfd09714d87b780ff71a807.webp)](https://manual.mikrotik.com/docs/management-tools/winbox/#configuration-interface)
+
 [RB951-2n specifications](https://mikrotik.com/product/RB951-2n) · [WinBox releases](https://mikrotik.com/download/changelogs?type=winbox)

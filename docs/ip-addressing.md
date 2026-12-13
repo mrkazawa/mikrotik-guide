@@ -2,16 +2,18 @@
 
 ## Prepare one router at a time
 
-1. Before connecting the router-to-router cables, plug the PC into the router's `ether2`. Open WinBox, refresh **Neighbors**, select the router's **MAC address**, and sign in. Compare the MAC or serial with the assigned router so you change the intended device.
-2. Check the model and RouterOS version under **System → Resources**. Set the router's name to `R1`, `R2`, or `R3` under **System → Identity**.
-3. Inspect **Bridge → Ports**, **IP → Addresses**, **IP → DHCP Server**, **IP → DHCP Client**, and **IP → Firewall**. Keep settings that already match the lab plan. When repurposing an instructor-approved lab router with factory settings, disable any DHCP server or DHCP client that conflicts with the address plan. Disable unused radios on R1 and R2.
-4. Keep a direct MAC management path when changing bridge membership. Enable WinBox **Safe Mode** before changes that might disconnect you. Apply changes in small groups and leave Safe Mode to keep them after you verify access. If MAC access is restricted or an existing forwarding policy conflicts with this lab, ask the instructor for the lab baseline before proceeding.
+![WinBox click map for locating bridge ports and adding an IP address](assets/winbox-addressing.png)
+
+1. Leave the transit cables disconnected. Connect the PC directly to `ether2` on R1 and `ether4` on R2 or R3. Keep the management port on its bridge during setup.
+2. In WinBox, choose **Neighbors**, select the matching router's **MAC Address**, enter the assigned credentials, and click **Connect**. Check **System → Resources** for the model and RouterOS version. Set the name in **System → Identity → OK**.
+3. On reused routers, check **IP → DHCP Server → DHCP** and disable any factory LAN server on R2 and R3. In **IP → DHCP Client**, disable clients on unused uplinks. On R1 and R2, disable unused radios under **Wireless**.
+4. Enable **Safe Mode** before changing bridge membership. Confirm WinBox still connects on the management port before turning Safe Mode off to keep the changes.
 
 ## Configure ports and addresses
 
-1. On R1, create `bridge-lan` under **Bridge → Bridge** or reuse the LAN bridge. Under **Bridge → Ports**, ensure `ether2` is a port of that bridge. Remove `ether3` from any bridge so it can route independently.
-2. On R2, remove `ether2` and `ether3` from any bridge. Leave `ether5` unused for the mirror target. On R3, remove `ether2` from any bridge before assigning its transit address.
-3. In **IP → Addresses**, use **Add** for each missing row below. Enter the prefix in **Address**, choose **Interface**, and allow RouterOS to derive the network. Edit a matching existing address in place and check for stale or duplicate entries, especially factory `192.168.88.1/24` on R2 and R3.
+1. On R1, reuse the LAN bridge or add `bridge-lan` under **Bridge → Bridge → New → OK**. In **Bridge → Ports**, keep or add `ether2` on the LAN bridge.
+2. In **Bridge → Ports**, select and **Disable** `ether3` on R1, `ether2` and `ether3` on R2, and `ether2` on R3. Disable R2's `ether5` bridge membership for the mirror exercise. Disable the bridge-port rows only. Leave the Ethernet interfaces enabled.
+3. In **IP → Addresses → New**, enter each **Address** and select its **Interface**. Leave **Network** automatic and click **OK**. Open and edit an existing matching row when present. Disable the factory `192.168.88.1/24` entry on R2 and R3.
 
 | Router | Interface | Address |
 | --- | --- | --- |
@@ -21,7 +23,9 @@
 | R2 | `ether3` | `10.0.23.1/30` |
 | R3 | `ether2` | `10.0.23.2/30` |
 
-4. On the PC, open Windows **Network Connections**. Open the primary Ethernet adapter's **Properties → Internet Protocol Version 4 (TCP/IPv4) → Properties**. Set the IP address to `192.168.88.10`, mask to `255.255.255.0`, and default gateway to `192.168.88.1`. Leave DNS blank. Reconnect the PC to R1.
-5. Cable the transit links as shown in [Getting Started](index.md). In **IP → Routes**, check for active connected routes on live links. Use **Tools → Ping** on R1 to test `10.0.12.2` and on R2 to test `10.0.23.2`. From Windows, run `ping 192.168.88.1`. Fix local link or address problems before adding routes.
+4. In Windows **Network Connections**, open the primary adapter's **Properties → Internet Protocol Version 4 (TCP/IPv4) → Properties**. Choose **Use the following IP address**. Set IP `192.168.88.10`, mask `255.255.255.0`, gateway `192.168.88.1`. Leave DNS blank. Click **OK**, then reconnect the PC to R1.
+5. Connect the transit cables as shown in [Getting Started](index.md). Check active connected routes in **IP → Routes**. Use **Tools → Ping** on R1 for `10.0.12.2` and on R2 for `10.0.23.2`. On the PC, run `ping 192.168.88.1`.
 
-[MikroTik first-time configuration](https://manual.mikrotik.com/docs/getting-started/first-time-configuration/)
+On a restricted lab baseline, the instructor must allow ICMP and lab forwarding. For RIP, allow input UDP destination port `520` from the directly connected RIP peer on each transit interface before any matching drop rule.
+
+[WinBox Neighbors screenshot](https://manual.mikrotik.com/assets/images/new_winbox_5_neighbor_device_list-f0972a265a9133d93698ef4f076df0d1.webp) · [MikroTik first-time configuration](https://manual.mikrotik.com/docs/getting-started/first-time-configuration/)

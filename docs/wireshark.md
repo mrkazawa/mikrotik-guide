@@ -2,6 +2,8 @@
 
 Capture only your group's lab traffic. Use R2's hardware mirror with a second Ethernet adapter, or stream a capture from R2 to the PC with TZSP. Complete [RIP](rip.md) first so traffic can travel between the PC and R3.
 
+![WinBox click map for the switch mirror and Packet Sniffer settings](assets/winbox-mirroring.png)
+
 ## A. Hardware port mirroring
 
 ```text

@@ -1,20 +1,26 @@
 # Wireless LAN
 
-Make R3 an access point for the phone and give it a separate DHCP subnet. Keep the R3 transit port `ether2` outside the wireless bridge.
+Use R3 for the access point. Keep `ether2` outside the wireless bridge.
 
 ## Configure the access point
 
-1. In R3's WinBox, check **System → Packages** for an enabled `wireless` package matching RouterOS 7.25.2 and verify `wlan1` appears under **Wireless**. If it is missing, have the instructor provision the matching MIPSBE package before continuing.
-2. In **Wireless → Security Profiles**, add a profile named `lab-wpa2`. Choose **dynamic keys**, select only **WPA2 PSK**, and select **aes ccm** for unicast and group ciphers. Enter your group's assigned passphrase in **WPA2 Pre-Shared Key**.
-3. In **Wireless**, open `wlan1`. Set **Mode** to **ap bridge**, **Band** to **2GHz-B/G/N**, **Channel Width** to **20 MHz**, and **Wireless Protocol** to **802.11**. Use the country where you are operating. Use your group's assigned channel, typically 1 (2412 MHz), 6 (2437 MHz), or 11 (2462 MHz) where permitted. Set the SSID to `SIFT-Group01` with your actual group number and select `lab-wpa2`.
+![WinBox click map for configuring the wireless security profile and wlan1](assets/winbox-wireless.png)
+
+1. In **System → Packages**, verify `wireless` is enabled and matches RouterOS 7.25.2. Confirm `wlan1` is listed under **Wireless**. If it is missing, ask the instructor for the matching MIPSBE package.
+2. Open **Wireless → Security Profiles → New**. Name the profile `lab-wpa2`. Select **dynamic keys**, **WPA2 PSK** only, and **aes ccm** for both ciphers. Enter the group passphrase in **WPA2 Pre-Shared Key** and click **OK**.
+3. Under **Wireless**, open `wlan1`. Set **Mode** to **ap bridge**, **Band** to **2GHz-B/G/N**, **Channel Width** to **20 MHz**, and **Wireless Protocol** to **802.11**. Set **Country** and the assigned frequency (channel 1, 6, or 11 uses 2412, 2437, or 2462 MHz). Set **SSID** to `SIFT-Group01` with your group number and **Security Profile** to `lab-wpa2`. Click **OK**.
 4. In **Bridge → Bridge**, create `bridge-wifi` or reuse a dedicated wireless bridge. In **Bridge → Ports**, put `wlan1` on `bridge-wifi`. If it already belongs to a different bridge, move the existing port entry. Keep your management cable outside this change. Enable `wlan1` and confirm the SSID is visible.
-5. In **IP → Addresses**, add `192.168.30.1/24` to `bridge-wifi`.
+5. In **IP → Addresses → New**, set **Address** to `192.168.30.1/24` and **Interface** to `bridge-wifi`. Click **OK**.
 
 ## Configure wireless DHCP
 
-1. In **IP → Pool**, add `pool-wireless` with addresses `192.168.30.100-192.168.30.200`.
-2. In **IP → DHCP Server → Networks**, add or update `192.168.30.0/24` with gateway `192.168.30.1`. Leave DNS empty and select **DNS None** if available.
-3. In the **DHCP** tab, add or update one server named `dhcp-wireless` on `bridge-wifi`. Select `pool-wireless`, set the lease time to `01:00:00`, and enable the server.
+Repeat the [wired DHCP clicks](wired-dhcp.md#configure-r1) on R3 with these values.
+
+| WinBox form | Values |
+| --- | --- |
+| IP → Pool | `pool-wireless`, `192.168.30.100-192.168.30.200` |
+| IP → DHCP Server → Networks | Address `192.168.30.0/24`, Gateway `192.168.30.1` |
+| IP → DHCP Server → DHCP | `dhcp-wireless`, Interface `bridge-wifi`, Pool `pool-wireless`, Lease Time `01:00:00` |
 
 ## Verify wireless and routed connectivity
 
