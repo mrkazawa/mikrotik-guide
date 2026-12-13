@@ -2,10 +2,11 @@
 
 ## Prepare one router at a time
 
-![WinBox click map for locating bridge ports and adding an IP address](assets/winbox-addressing.png)
-
 1. Leave the transit cables disconnected. Connect the PC directly to `ether2` on R1 and `ether4` on R2 or R3. Keep the management port on its bridge during setup.
 2. In WinBox, choose **Neighbors**, select the matching router's **MAC Address**, enter the assigned credentials, and click **Connect**. Check **System → Resources** for the model and RouterOS version. Set the name in **System → Identity → OK**.
+
+    [![WinBox 4 Neighbors tab with MAC address column and Connect button](https://manual.mikrotik.com/assets/images/new_winbox_5_neighbor_device_list-f0972a265a9133d93698ef4f076df0d1.webp)](https://manual.mikrotik.com/assets/images/new_winbox_5_neighbor_device_list-f0972a265a9133d93698ef4f076df0d1.webp)
+
 3. On reused routers, check **IP → DHCP Server → DHCP** and disable any factory LAN server on R2 and R3. In **IP → DHCP Client**, disable clients on unused uplinks. On R1 and R2, disable unused radios under **Wireless**.
 4. Enable **Safe Mode** before changing bridge membership. Confirm WinBox still connects on the management port before turning Safe Mode off to keep the changes.
 
@@ -13,7 +14,12 @@
 
 1. On R1, reuse the LAN bridge or add `bridge-lan` under **Bridge → Bridge → New → OK**. In **Bridge → Ports**, keep or add `ether2` on the LAN bridge.
 2. In **Bridge → Ports**, select and **Disable** `ether3` on R1, `ether2` and `ether3` on R2, and `ether2` on R3. Disable R2's `ether5` bridge membership for the mirror exercise. Disable the bridge-port rows only. Leave the Ethernet interfaces enabled.
+
+    [![WinBox 4 Bridge Ports tab and Bridge Port dialog](https://mikrotik.wiki/w/images/9/9d/Mikrotik_bridge_add-port-ether2_winbox4.png)](https://mikrotik.wiki/w/images/9/9d/Mikrotik_bridge_add-port-ether2_winbox4.png)
+
 3. In **IP → Addresses → New**, enter each **Address** and select its **Interface**. Leave **Network** automatic and click **OK**. Open and edit an existing matching row when present. Disable the factory `192.168.88.1/24` entry on R2 and R3.
+
+    [![WinBox 4 IP Address dialog with Address and Interface fields](https://mikrotik.wiki/w/images/f/f6/Mikrotik_ip_set-ip-lan-static_winbox4.png)](https://mikrotik.wiki/w/images/f/f6/Mikrotik_ip_set-ip-lan-static_winbox4.png)
 
 | Router | Interface | Address |
 | --- | --- | --- |
@@ -28,4 +34,4 @@
 
 On a restricted lab baseline, the instructor must allow ICMP and lab forwarding. For RIP, allow input UDP destination port `520` from the directly connected RIP peer on each transit interface before any matching drop rule.
 
-[WinBox Neighbors screenshot](https://manual.mikrotik.com/assets/images/new_winbox_5_neighbor_device_list-f0972a265a9133d93698ef4f076df0d1.webp) · [MikroTik first-time configuration](https://manual.mikrotik.com/docs/getting-started/first-time-configuration/)
+[MikroTik first-time configuration and Neighbors screenshot](https://manual.mikrotik.com/docs/getting-started/first-time-configuration/) · [Bridge and address screenshots from MikroTik Wiki](https://mikrotik.wiki/wiki/Настройка_MikroTik_с_нуля)

@@ -2,13 +2,12 @@
 
 Start after the pings in [IP Addressing](ip-addressing.md) pass.
 
-![WinBox click map for creating a static route on R1](assets/winbox-static.png)
-
-[WinBox 4 route dialog screenshot](https://mikrotik.wiki/w/images/5/5d/Mikrotik_gre-ipsec_site-to-site_route-from-R2-to-R1_winbox4.png) uses example addresses. Enter the lab values below.
-
 1. On the router listed below, open **IP → Routes → New**. If the route already exists, open its row.
-2. Enter **Dst. Address** and **Gateway** from the table. Set **Distance** to `1` and **Routing Table** to `main`. Click **OK**.
-3. Select the saved row, click **Comment**, and enter `Lab static`. Repeat for all six rows.
+2. Enter **Dst. Address** and **Gateway** from the table. Click **+** beside **Distance** if the field is collapsed, then enter `1`. Set **Routing Table** to `main`.
+
+    [![WinBox 4 Route dialog showing Dst. Address, Gateway, Distance and Routing Table](https://mikrotik.wiki/w/images/5/5d/Mikrotik_gre-ipsec_site-to-site_route-from-R2-to-R1_winbox4.png)](https://mikrotik.wiki/w/images/5/5d/Mikrotik_gre-ipsec_site-to-site_route-from-R2-to-R1_winbox4.png)
+
+3. In the same dialog, enter `Lab static` in **Comment**, then click **OK**. Repeat for all six rows.
 
 | Router | Dst. Address | Gateway |
 | --- | --- | --- |
@@ -26,3 +25,5 @@ The routes for `192.168.30.0/24` are ready for the wireless chapter. Test that s
 1. In **IP → Routes**, confirm each static route with a reachable next hop is **active**.
 2. On the PC, run `ping 10.0.23.2` and `tracert -d 10.0.23.2`. Expect the path through R1 and R2 to R3. If the destination fails, check the local ping, each transit link, and both route directions.
 3. Leave static routes enabled for the DHCP and Wi-Fi chapters. The [RIP exercise](rip.md#switch-to-rip-and-verify) shows how to disable them after verifying RIP.
+
+[Route dialog screenshot from MikroTik Wiki](https://mikrotik.wiki/w/images/5/5d/Mikrotik_gre-ipsec_site-to-site_route-from-R2-to-R1_winbox4.png)
