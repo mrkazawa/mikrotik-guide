@@ -1,0 +1,30 @@
+[project]
+site_name = "MikroTik Guide"
+site_description = "A self-paced networking lab for three MikroTik RB951-2n routers."
+nav = [
+  { "Getting Started" = "index.md" },
+  { "IP Addressing" = "ip-addressing.md" },
+  { "Static Routing" = "static-routing.md" },
+  { "Wired DHCP" = "wired-dhcp.md" },
+  { "Wireless LAN" = "wireless-lan.md" },
+  { "RIP Dynamic Routing" = "rip.md" },
+  { "Wireshark" = "wireshark.md" },
+  { "Final Checks" = "final-checks.md" },
+]
+
+[project.theme]
+features = ["navigation.footer", "navigation.top", "toc.follow"]
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[project.validation]
+invalid_links = true
+invalid_link_anchors = true
