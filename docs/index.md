@@ -1,6 +1,6 @@
-# MikroTik Routing Lab
+# MikroTik Network Labs
 
-Build this network in your browser with three MikroTik routers:
+Eleven hands-on labs on three MikroTik routers, all in your browser (WebFig). Every lab uses this network:
 
 <div class="topo">
 <svg viewBox="0 0 900 170" role="img" aria-label="PC1 to R1 ether2; R1 ether3 to R2 ether2; R2 ether3 to R3 ether2; R3 ether3 to PC2">
@@ -34,14 +34,24 @@ Build this network in your browser with three MikroTik routers:
 | R3 | ether3 | `192.168.3.1/24` |
 | PC2 | eth0 | from DHCP (`192.168.3.100`–`200`) |
 
-At the end, PC1 pings PC2 through R1, R2 and R3.
+The table shows the addresses at the end of Lab 1. Labs 2–11 start from there.
 
-## Steps
+## Labs
 
-1. [Set up the lab](setup.md): start the routers and PCs with Docker, open WebFig.
-2. [Remove the bridge](remove-bridge.md): turn each router's switch-like setup into separate routed ports.
-3. [IP addresses](ip-addresses.md): give every router port its address.
-4. [DHCP for the PCs](dhcp.md): R1 and R3 hand out addresses to PC1 and PC2.
-5. [Static routes](static-routes.md): tell each router where the far networks are.
+| Lab | Topic | You learn |
+| --- | --- | --- |
+| [1](lab1/remove-bridge.md) | Static routing | Routed ports, IP addresses, DHCP server, static routes |
+| [2](labs/rip.md) | RIP | Distance-vector routing: routers share routes by hop count |
+| [3](labs/ospf.md) | OSPF | Link-state routing: router ID, areas, neighbours |
+| [4](labs/bgp.md) | BGP | Routing between autonomous systems (eBGP) |
+| [5](labs/nat.md) | NAT | Masquerade: many private hosts behind one public address |
+| [6](labs/port-forwarding.md) | Port forwarding | Destination NAT: publish a server behind NAT |
+| [7](labs/firewall.md) | Firewall | Stateful filter rules, rule order |
+| [8](labs/bandwidth.md) | Bandwidth limit | Simple Queues, measuring speed with iperf3 |
+| [9](labs/dns.md) | DNS | The router as DNS server, static names, DNS via DHCP |
+| [10](labs/ipv6.md) | IPv6 | IPv6 addresses, SLAAC, IPv6 static routes |
+| [11](labs/vpn.md) | Site-to-site VPN | WireGuard tunnel between two networks |
 
-Do the pages in order. Every step was tested on RouterOS 7.25.3 in this lab.
+Start with [Set up the lab](setup.md). Lab 1 builds the network step by step. Each later lab starts with Lab 1 already done, so you can do them in any order.
+
+Every step was tested on RouterOS 7.25.3 in this lab.

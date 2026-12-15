@@ -8,7 +8,7 @@ export const OUT = process.env.OUT || '/work/out';
 fs.mkdirSync(OUT, { recursive: true });
 
 export const ROUTER = { R1: 'http://localhost:8081', R2: 'http://localhost:8082', R3: 'http://localhost:8083' };
-const W = 1100, H = 700;
+const W = 1100, H = 700, TALL = 1500;
 
 export async function openBrowser() {
   return chromium.launch();
@@ -56,21 +56,18 @@ export function row(page, text) { return page.locator('main table tbody tr', { h
 export function rowBox(page, text) { return row(page, text).locator('input[type=checkbox]'); }
 export function allBox(page) { return page.locator('main table thead input[type=checkbox]').first(); }
 export function field(page, label) {
-  return page.locator('main div.f-item', { has: page.locator('label', { hasText: new RegExp(`^${label}$`) }) })
+  return page.locator('main div.f-item', { has: page.locator('label, legend', { hasText: new RegExp(`^${label}$`) }) })
     .locator('input[type=text], input:not([type]), select, textarea').first();
 }
 export function button(page, name) { return page.getByRole('button', { name, exact: true }); }
 
 export function fitem(page, label) {
-  return page.locator("main div.f-item", { has: page.locator("label", { hasText: new RegExp(`^${label}$`) }) }).first();
+  return page.locator("main div.f-item", { has: page.locator("label, legend", { hasText: new RegExp(`^${label}$`) }) }).first();
 }
 // Fields that start collapsed show only a + button; students click it first.
 export const plusClicked = new Set();
 export async function setField(page, label, value) {
-  const plus = fitem(page, label).locator("button.btn-plus");
-  if (!(await fitem(page, label).locator("input, select, textarea").count()) && await plus.count()) {
-    await plus.first().click(); plusClicked.add(label);
-  }
+  await expand(page, label);
   const f = field(page, label);
   if (await f.evaluate(e => e.tagName) === 'SELECT') await f.selectOption({ label: value });
   else await f.fill(value);
@@ -84,11 +81,31 @@ export async function shot(page, name, marks = [], h = 420) {
     if (getComputedStyle(e).position === 'fixed' && e.children.length < 6 &&
         /^(Removed|Added|Saved|Changed|Updated|Applied)\b/.test(e.textContent.trim())) e.style.visibility = 'hidden';
   }));
-  const boxes = [];
-  for (const m of marks) {
-    const b = await m.boundingBox();
-    if (b) boxes.push({ ...b, width: Math.min(b.width, W - b.x - 16) });
+  const measure = async () => {
+    const out = [];
+    for (const m of marks) {
+      const b = await m.boundingBox();
+      if (b) out.push({ ...b, width: Math.min(b.width, W - b.x - 16) });
+    }
+    return out;
+  };
+  let boxes = await measure();
+  // Long forms: if a mark is off screen, grow the window so the whole form shows.
+  let tall = false;
+  if (boxes.length < marks.length || boxes.some(b => b.y < 60 || b.y + b.height > H)) {
+    tall = true;
+    await page.setViewportSize({ width: W, height: TALL });
+    await page.waitForTimeout(600);
+    boxes = await measure();
+    if (boxes.length < marks.length || boxes.some(b => b.y < 60 || b.y + b.height > TALL)) {
+      await page.evaluate(() => document.querySelectorAll("main *").forEach(e => { if (e.scrollTop) e.scrollTop = 0; }));
+      await page.waitForTimeout(300);
+      boxes = await measure();
+    }
+    h = Math.min(TALL, Math.max(h, ...boxes.map(b => b.y + b.height + 24)));
   }
+  // Always show every mark, down to the OK button at the bottom of a form.
+  if (boxes.length) h = Math.min(tall ? TALL : H, Math.max(h, ...boxes.map(b => b.y + b.height + 16)));
   await page.evaluate(bs => {
     bs.forEach((b, i) => {
       const d = document.createElement('div');
@@ -109,5 +126,44 @@ export async function shot(page, name, marks = [], h = 420) {
   }, boxes);
   await page.screenshot({ path: `${OUT}/${name}.png`, clip: { x: 0, y: 0, width: W, height: h } });
   await page.evaluate(() => document.querySelectorAll('.guide-mark').forEach(e => e.remove()));
+  if (tall) { await page.setViewportSize({ width: W, height: H }); await page.waitForTimeout(400); }
   console.log('shot', name);
+}
+
+// Open a collapsed form section (General, Advanced, Action, ...).
+export async function section(page, name) {
+  const h = page.locator('main').getByText(name, { exact: true }).filter({ visible: true }).first();
+  await h.click(); await page.waitForTimeout(400);
+}
+// Click + on a collapsed field (if it is collapsed).
+export async function expand(page, label) {
+  // Some fields have nested +: one for the field, one for its first part (AS).
+  const fi = fitem(page, label);
+  for (let i = 0; i < 3; i++) {
+    if (await fi.locator("input:not(.btn-not), select, textarea").first().isVisible().catch(() => false)) return;
+    const plus = fi.locator("button.btn-plus:visible:enabled").first();
+    if (!(await plus.count())) return;
+    await plus.click(); plusClicked.add(label); await page.waitForTimeout(300);
+  }
+}
+// Tick options of a checkbox group field (Redistribute, Connection State, ...).
+export async function checks(page, label, options) {
+  await expand(page, label);
+  for (const o of options) {
+    const c = checkOpt(page, label, o);
+    if (!(await c.locator("input").isChecked())) await c.locator("label").click();
+    if (!(await c.locator("input").isChecked())) throw new Error(`${label}: ${o} not ticked`);
+  }
+}
+export function checkOpt(page, label, o) {
+  return fitem(page, label).locator('span.check', { hasText: new RegExp(`^${o}$`) });
+}
+// Two-input rows (Max Limit upload / download).
+export function pairField(page, label, i) { return fitem(page, label).locator('input[type=text], input:not([type])').nth(i); }
+
+// RouterOS REST API (read-only checks of what the WebFig steps did).
+export async function rest(r, path) {
+  const res = await fetch(`${ROUTER[r]}/rest${path}`, { headers: { authorization: 'Basic ' + Buffer.from('admin:').toString('base64') } });
+  if (!res.ok) throw new Error(`REST ${r} ${path}: ${res.status}`);
+  return res.json();
 }

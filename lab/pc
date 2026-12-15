@@ -1,7 +1,13 @@
 #!/bin/bash
-# Open a shell on PC1 or PC2 (named after this command): own network, hostname and DHCP lease file.
+# PC1 or PC2 (named after this command): own network, hostname, DHCP lease file
+# and resolv.conf.   pc1          -> interactive shell
+#                    pc1 'cmd'    -> run one command on PC1
 name=$(basename "$0")
 NAME=${name^^}
-mkdir -p /var/lib/dhcp-$name
-exec ip netns exec "$name" unshare --uts --mount bash -c \
-  "mount --bind /var/lib/dhcp-$name /var/lib/dhcp; hostname $NAME; cd /root; PS1='$NAME\$ ' exec bash --norc -i"
+d=/var/lib/dhcp-$name
+mkdir -p "$d"; touch "$d/resolv.conf"
+inner="mount --bind $d /var/lib/dhcp; mount --bind $d/resolv.conf /etc/resolv.conf; hostname $NAME; cd /root;"
+if [ $# -gt 0 ]; then
+  exec ip netns exec "$name" unshare --uts --mount bash -c "$inner $*"
+fi
+exec ip netns exec "$name" unshare --uts --mount bash -c "$inner PS1='$NAME\$ ' exec bash --norc -i"

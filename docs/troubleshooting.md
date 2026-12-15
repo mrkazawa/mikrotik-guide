@@ -3,7 +3,7 @@
 ## WebFig does not open
 
 - Check the lab is running: `docker ps` must list **mikrotik-lab**.
-- Check the log ends with **Lab ready**: `docker logs mikrotik-lab`.
+- Check the log ends with the **ready** line: `docker logs mikrotik-lab`.
 - Routers boot slowly. Wait a minute and reload the page.
 
 ## PC gets no address
@@ -27,14 +27,14 @@ Go hop by hop. Run `traceroute -n` from PC1 to PC2: the last router that answers
 
 ## Start over
 
-This deletes all your router settings and gives you fresh routers.
+This deletes all your router settings and gives you fresh routers at the start of the lab. Use your lab's number in `LAB=`.
 
 ```powershell
 docker rm -f mikrotik-lab
 ```
 
 ```powershell
-docker run -d --name mikrotik-lab --privileged -p 8081-8083:8081-8083 ghcr.io/mrkazawa/mikrotik-lab
+docker run -d --name mikrotik-lab --privileged -e LAB=1 -p 8081-8083:8081-8083 ghcr.io/mrkazawa/mikrotik-lab
 ```
 
 Then continue from [Log in to WebFig](setup.md#log-in-to-webfig).

@@ -1,4 +1,4 @@
-# 5. Static routes
+# 4. Static routes
 
 A router only knows the networks on its own ports (**connected** routes). For every other network, add a **static route**: "to reach this network, send packets to that neighbour".
 
@@ -19,19 +19,19 @@ Example: R1, first row.
 
 1. Click **IP → Routes**. The connected routes for ether2 and ether3 are already there (flag **DAC**). Ignore `172.31.0.0/24`: that is the management port. Click **New**.
 
-    [![Routes list with connected routes, New](img/routes-1-connected.png){ .shot }](img/routes-1-connected.png)
+    [![Routes list with connected routes, New](../img/routes-1-connected.png){ .shot }](../img/routes-1-connected.png)
 
 2. **Dst. Address**: `192.168.3.0/24`.
 3. **Gateway**: `10.0.12.2`.
 4. Click **OK**. Leave the other fields as they are.
 
-    [![New Route form](img/routes-2-form.png){ .shot }](img/routes-2-form.png)
+    [![New Route form](../img/routes-2-form.png){ .shot }](../img/routes-2-form.png)
 
 5. Click **New** again and add `10.0.23.0/30` via `10.0.12.2`.
 
 R1 now has both static routes, flagged **AS** (active, static):
 
-[![R1 routes](img/routes-3-r1.png){ .shot }](img/routes-3-r1.png)
+[![R1 routes](../img/routes-3-r1.png){ .shot }](../img/routes-3-r1.png)
 
 Add the R2 and R3 rows from the table on each router's own tab.
 
@@ -39,7 +39,7 @@ Add the R2 and R3 rows from the table on each router's own tab.
 
 On **R1**, click **Tools → Ping**, ping `192.168.3.1` (R3's PC2 port) and click **Start**. Replies come back through R2.
 
-[![Ping from R1 to 192.168.3.1](img/routes-4-ping-result.png){ .shot }](img/routes-4-ping-result.png)
+[![Ping from R1 to 192.168.3.1](../img/routes-4-ping-result.png){ .shot }](../img/routes-4-ping-result.png)
 
 ## Check from the PCs
 
@@ -76,6 +76,6 @@ On **R1**, click **Tools → Ping**, ping `192.168.3.1` (R3's PC2 port) and clic
     ping -c 3 192.168.1.200
     ```
 
-Both directions work: the lab is complete.
+Both directions work: Lab 1 is complete. Next: [Lab 2: RIP](../labs/rip.md) replaces these static routes with a routing protocol.
 
-If a ping fails, see [Fix problems](troubleshooting.md).
+If a ping fails, see [Fix problems](../troubleshooting.md).

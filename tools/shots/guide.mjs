@@ -42,6 +42,7 @@ const stages = {
     await shot(page, 'start-login', [page.getByRole('button', { name: 'Login' })], 560);
     await page.getByRole('button', { name: 'Login' }).click();
     await page.locator('#id_WebFig').waitFor();
+    await page.getByRole('button', { name: 'Apply Configuration' }).waitFor();  // Quick Set fully loaded
     await shot(page, 'start-advanced', [page.locator('#id_WebFig')]);
     await page.locator('#id_WebFig').click();
     await side(page, 'Interfaces').waitFor();

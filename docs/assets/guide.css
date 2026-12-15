@@ -26,5 +26,3 @@
 /* Wider reading area so screenshots stay legible. */
 .md-grid { max-width: 76rem; }
 .md-typeset a:has(> img.shot) { display: block; cursor: zoom-in; }
-/* Pages are short: drop the right-hand table of contents, give the space to screenshots. */
-@media screen and (min-width: 60em) { .md-sidebar--secondary { display: none; } }

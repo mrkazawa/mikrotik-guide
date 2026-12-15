@@ -1,16 +1,28 @@
 [project]
-site_name = "MikroTik Routing Lab"
-site_description = "Step-by-step WebFig tutorial: PC1–R1–R2–R3–PC2 with IP addresses, DHCP and static routes, on a Docker MikroTik lab."
+site_name = "MikroTik Network Labs"
+site_description = "Eleven hands-on MikroTik labs in the browser (WebFig) on a Docker lab: static routing, RIP, OSPF, BGP, NAT, port forwarding, firewall, bandwidth limits, DNS, IPv6 and WireGuard VPN."
 site_url = "https://mrkazawa.github.io/mikrotik-guide/"
 repo_url = "https://github.com/mrkazawa/mikrotik-guide"
 repo_name = "mrkazawa/mikrotik-guide"
 nav = [
   { "Overview" = "index.md" },
-  { "1. Set up the lab" = "setup.md" },
-  { "2. Remove the bridge" = "remove-bridge.md" },
-  { "3. IP addresses" = "ip-addresses.md" },
-  { "4. DHCP for the PCs" = "dhcp.md" },
-  { "5. Static routes" = "static-routes.md" },
+  { "Set up the lab" = "setup.md" },
+  { "Lab 1: Static routing" = [
+    { "1. Remove the bridge" = "lab1/remove-bridge.md" },
+    { "2. IP addresses" = "lab1/ip-addresses.md" },
+    { "3. DHCP for the PCs" = "lab1/dhcp.md" },
+    { "4. Static routes" = "lab1/static-routes.md" },
+  ] },
+  { "Lab 2: RIP" = "labs/rip.md" },
+  { "Lab 3: OSPF" = "labs/ospf.md" },
+  { "Lab 4: BGP" = "labs/bgp.md" },
+  { "Lab 5: NAT" = "labs/nat.md" },
+  { "Lab 6: Port forwarding" = "labs/port-forwarding.md" },
+  { "Lab 7: Firewall" = "labs/firewall.md" },
+  { "Lab 8: Bandwidth limit" = "labs/bandwidth.md" },
+  { "Lab 9: DNS" = "labs/dns.md" },
+  { "Lab 10: IPv6" = "labs/ipv6.md" },
+  { "Lab 11: Site-to-site VPN" = "labs/vpn.md" },
   { "Fix problems" = "troubleshooting.md" },
 ]
 extra_css = ["assets/guide.css"]

@@ -1,0 +1,7 @@
+# Write DNS servers in place: /etc/resolv.conf is a per-PC bind mount and
+# cannot be replaced with mv, which the stock dhclient-script does.
+make_resolv_conf() {
+  [ -n "$new_domain_name_servers" ] || return 0
+  { [ -n "$new_domain_name" ] && echo "search $new_domain_name"
+    for ns in $new_domain_name_servers; do echo "nameserver $ns"; done; } > /etc/resolv.conf
+}
