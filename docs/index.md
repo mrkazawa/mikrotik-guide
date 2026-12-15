@@ -1,33 +1,47 @@
-# MikroTik Guide
+# MikroTik Routing Lab
 
-Build an isolated IPv4 lab with three MikroTik RB951-2n routers, RouterOS 7.25.2, and WinBox 4.5. Start with static addresses and routes, switch the two endpoints to DHCP, replace the static routes with RIPv2, then inspect the resulting traffic in Wireshark. All router configuration uses WinBox.
+Build this network in your browser with three MikroTik routers:
 
-## Equipment and cabling
+<div class="topo">
+<svg viewBox="0 0 900 170" role="img" aria-label="PC1 to R1 ether2; R1 ether3 to R2 ether2; R2 ether3 to R3 ether2; R3 ether3 to PC2">
+  <line x1="95" y1="70" x2="205" y2="70"/><line x1="295" y1="70" x2="405" y2="70"/>
+  <line x1="495" y1="70" x2="605" y2="70"/><line x1="695" y1="70" x2="805" y2="70"/>
+  <rect class="box" x="10" y="45" width="85" height="50" rx="6"/><text x="52" y="75" text-anchor="middle">PC1</text>
+  <rect class="rt" x="205" y="45" width="90" height="50" rx="10"/><text class="rt-t" x="250" y="75" text-anchor="middle">R1</text>
+  <rect class="rt" x="405" y="45" width="90" height="50" rx="10"/><text class="rt-t" x="450" y="75" text-anchor="middle">R2</text>
+  <rect class="rt" x="605" y="45" width="90" height="50" rx="10"/><text class="rt-t" x="650" y="75" text-anchor="middle">R3</text>
+  <rect class="box" x="805" y="45" width="85" height="50" rx="6"/><text x="847" y="75" text-anchor="middle">PC2</text>
+  <text class="port" x="200" y="62" text-anchor="end">ether2</text><text class="port" x="300" y="62">ether3</text>
+  <text class="port" x="400" y="62" text-anchor="end">ether2</text><text class="port" x="500" y="62">ether3</text>
+  <text class="port" x="600" y="62" text-anchor="end">ether2</text><text class="port" x="700" y="62">ether3</text>
+  <text class="net" x="150" y="118" text-anchor="middle">192.168.1.0/24</text>
+  <text class="net" x="350" y="118" text-anchor="middle">10.0.12.0/30</text>
+  <text class="net" x="550" y="118" text-anchor="middle">10.0.23.0/30</text>
+  <text class="net" x="750" y="118" text-anchor="middle">192.168.3.0/24</text>
+  <text class="port" x="150" y="138" text-anchor="middle">DHCP from R1</text>
+  <text class="port" x="750" y="138" text-anchor="middle">DHCP from R3</text>
+</svg>
+</div>
 
-- Three routers and power adapters, three Ethernet patch cables, a Windows PC with WinBox and Wireshark (including Npcap), and one smartphone.
-- For hardware mirroring, add a USB Ethernet adapter and a fourth patch cable. The TZSP exercise works with the PC's primary Ethernet adapter.
-- Use lab routers and approved credentials. Keep every router disconnected from campus networks and the internet throughout the exercises. Use the credentials and wireless passphrase assigned to your group.
-
-```text
-PC ── ether2 R1 ether3 ── ether2 R2 ether3 ── ether2 R3 wlan1 ··· Phone
-```
-
-| Segment | Network | Addresses |
+| Device | Port | IP address |
 | --- | --- | --- |
-| PC–R1 | `192.168.88.0/24` | R1 `192.168.88.1`; PC starts at `192.168.88.10` |
-| R1–R2 | `10.0.12.0/30` | R1 `10.0.12.1`; R2 `10.0.12.2` |
-| R2–R3 | `10.0.23.0/30` | R2 `10.0.23.1`; R3 `10.0.23.2` |
-| R3–phone | `192.168.30.0/24` | R3 `192.168.30.1`; phone gets a lease over Wi-Fi |
+| PC1 | eth0 | from DHCP (`192.168.1.100`–`200`) |
+| R1 | ether2 | `192.168.1.1/24` |
+| R1 | ether3 | `10.0.12.1/30` |
+| R2 | ether2 | `10.0.12.2/30` |
+| R2 | ether3 | `10.0.23.1/30` |
+| R3 | ether2 | `10.0.23.2/30` |
+| R3 | ether3 | `192.168.3.1/24` |
+| PC2 | eth0 | from DHCP (`192.168.3.100`–`200`) |
 
-The R1 LAN uses a bridge called `bridge-lan`. The R3 wireless LAN uses a bridge called `bridge-wifi`. If your existing lab uses different bridge names, use those names consistently while matching the same port assignments.
+At the end, PC1 pings PC2 through R1, R2 and R3.
 
-Continue with [IP Addressing](ip-addressing.md).
+## Steps
 
-## WinBox layout
+1. [Set up the lab](setup.md): start the routers and PCs with Docker, open WebFig.
+2. [Remove the bridge](remove-bridge.md): turn each router's switch-like setup into separate routed ports.
+3. [IP addresses](ip-addresses.md): give every router port its address.
+4. [DHCP for the PCs](dhcp.md): R1 and R3 hand out addresses to PC1 and PC2.
+5. [Static routes](static-routes.md): tell each router where the far networks are.
 
-Use the sidebar on the left to follow the numbered steps. Enter the lab values from the steps and tables. The guide's theme toggle also switches WinBox screenshots. Select a screenshot to open it full size.
-
-[![WinBox 4 in light mode showing the sidebar and work area](https://manual.mikrotik.com/assets/images/new_winbox_7_configuration_interface-61e958ebecfd09714d87b780ff71a807.webp#only-light)](https://manual.mikrotik.com/assets/images/new_winbox_7_configuration_interface-61e958ebecfd09714d87b780ff71a807.webp){ .winbox-screenshot .winbox-screenshot--light }
-[![WinBox 4 in dark mode showing the sidebar and work area](https://spw.ru/images/educational_articles/winbox-4-temnaya-tema.png#only-dark)](https://spw.ru/images/educational_articles/winbox-4-temnaya-tema.png){ .winbox-screenshot .winbox-screenshot--dark }
-
-[RB951-2n specifications](https://mikrotik.com/product/RB951-2n) · [MikroTik's WinBox layout](https://manual.mikrotik.com/docs/management-tools/winbox/#configuration-interface) · [WinBox dark theme screenshot from SPW](https://spw.ru/educate/articles/winbox-4/)
+Do the pages in order. Every step was tested on RouterOS 7.25.3 in this lab.

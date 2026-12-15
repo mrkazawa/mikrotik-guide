@@ -1,0 +1,7 @@
+#!/bin/bash
+# Open a shell on PC1 or PC2 (named after this command): own network, hostname and DHCP lease file.
+name=$(basename "$0")
+NAME=${name^^}
+mkdir -p /var/lib/dhcp-$name
+exec ip netns exec "$name" unshare --uts --mount bash -c \
+  "mount --bind /var/lib/dhcp-$name /var/lib/dhcp; hostname $NAME; cd /root; PS1='$NAME\$ ' exec bash --norc -i"

@@ -1,17 +1,16 @@
-# MikroTik Guide
+# MikroTik Routing Lab
 
-A self-paced undergraduate networking lab for the RB951-2n, RouterOS 7.25.2, and WinBox 4.5. The eight chapters run in order from addressing through Wireshark.
+Step-by-step WebFig tutorial: PC1–R1–R2–R3–PC2 with IP addresses, DHCP and static routes.
 
-## Build locally
+- Guide: https://mrkazawa.github.io/mikrotik-guide/
+- Lab image: `ghcr.io/mrkazawa/mikrotik-lab` (source in `lab/`)
 
-```sh
-python -m pip install -r requirements.txt
-zensical build --clean --strict
-zensical serve
-```
+## Maintain
 
-Open the local URL printed by `zensical serve`. The static build is in `site/`.
+- Lab: `docker build -t mikrotik-lab lab` then `docker run -d --name mikrotik-lab --privileged -p 8081-8083:8081-8083 mikrotik-lab`.
+- Screenshots: `tools/shots/` replays every step of the guide in WebFig with Playwright and saves the images.
+  On a fresh lab run `./run.sh guide.mjs <stage>` for `start bridge ip ipcheck dhcp`, then `dhclient -v eth0` on PC1 and PC2,
+  then `leases routes`. A step that no longer works fails the run. Copy `tools/shots/out/*.png` to `docs/img/`.
+- Site: `pip install -r requirements.txt` then `zensical serve`.
 
-## Deploy to GitHub Pages
-
-The workflow builds the site on pushes to `main` and can also be run manually. Set the repository's GitHub Pages source to **GitHub Actions** before running the workflow. The deployment job reports the published URL.
+Pushing to `main` publishes the site (gh-pages branch) and the lab image (GHCR).

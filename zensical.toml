@@ -1,34 +1,52 @@
 [project]
-site_name = "MikroTik Guide"
-site_description = "A self-paced networking lab for three MikroTik RB951-2n routers."
-extra_css = ["stylesheets/screenshots.css"]
+site_name = "MikroTik Routing Lab"
+site_description = "Step-by-step WebFig tutorial: PC1–R1–R2–R3–PC2 with IP addresses, DHCP and static routes, on a Docker MikroTik lab."
+site_url = "https://mrkazawa.github.io/mikrotik-guide/"
+repo_url = "https://github.com/mrkazawa/mikrotik-guide"
+repo_name = "mrkazawa/mikrotik-guide"
 nav = [
-  { "Getting Started" = "index.md" },
-  { "IP Addressing" = "ip-addressing.md" },
-  { "Static Routing" = "static-routing.md" },
-  { "Wired DHCP" = "wired-dhcp.md" },
-  { "Wireless LAN" = "wireless-lan.md" },
-  { "RIP Dynamic Routing" = "rip.md" },
-  { "Wireshark" = "wireshark.md" },
-  { "Final Checks" = "final-checks.md" },
+  { "Overview" = "index.md" },
+  { "1. Set up the lab" = "setup.md" },
+  { "2. Remove the bridge" = "remove-bridge.md" },
+  { "3. IP addresses" = "ip-addresses.md" },
+  { "4. DHCP for the PCs" = "dhcp.md" },
+  { "5. Static routes" = "static-routes.md" },
+  { "Fix problems" = "troubleshooting.md" },
 ]
+extra_css = ["assets/guide.css"]
 
 [project.theme]
-features = ["navigation.footer", "navigation.top", "toc.follow"]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.top",
+  "navigation.tracking",
+  "toc.follow",
+]
 
 [[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "indigo"
 toggle.icon = "lucide/moon"
-toggle.name = "Switch to dark mode"
+toggle.name = "Dark mode"
 
 [[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "indigo"
 toggle.icon = "lucide/sun"
-toggle.name = "Switch to light mode"
-
-[project.validation]
-invalid_links = true
-invalid_link_anchors = true
+toggle.name = "Light mode"
 
 [project.markdown_extensions]
+admonition = {}
 attr_list = {}
+md_in_html = {}
+tables = {}
+toc = { permalink = true }
+"pymdownx.details" = {}
+"pymdownx.superfences" = {}
+"pymdownx.highlight" = {}
+"pymdownx.inlinehilite" = {}
+"pymdownx.keys" = {}

@@ -2,3 +2,6 @@
 /.venv/
 /site/
 __pycache__/
+/lab/*.zip
+/tools/shots/node_modules/
+/tools/shots/out/
