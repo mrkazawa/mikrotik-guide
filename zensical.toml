@@ -1,6 +1,6 @@
 [project]
 site_name = "MikroTik Network Labs"
-site_description = "Eleven hands-on MikroTik labs in the browser (WebFig) on a Docker lab: static routing, RIP, OSPF, BGP, NAT, port forwarding, firewall, bandwidth limits, DNS, IPv6 and WireGuard VPN."
+site_description = "Fifteen hands-on MikroTik labs in the browser (WebFig) on a Docker lab, each on its own network: static routing, RIP, OSPF, Dijkstra, BGP, spanning tree, NAT, port forwarding, failover, firewall, bandwidth limits, DNS, IPv6, WireGuard, and physical routers joined to the virtual ones."
 site_url = "https://mrkazawa.github.io/mikrotik-guide/"
 repo_url = "https://github.com/mrkazawa/mikrotik-guide"
 repo_name = "mrkazawa/mikrotik-guide"
@@ -15,14 +15,18 @@ nav = [
   ] },
   { "Lab 2: RIP" = "labs/rip.md" },
   { "Lab 3: OSPF" = "labs/ospf.md" },
-  { "Lab 4: BGP" = "labs/bgp.md" },
-  { "Lab 5: NAT" = "labs/nat.md" },
-  { "Lab 6: Port forwarding" = "labs/port-forwarding.md" },
-  { "Lab 7: Firewall" = "labs/firewall.md" },
-  { "Lab 8: Bandwidth limit" = "labs/bandwidth.md" },
-  { "Lab 9: DNS" = "labs/dns.md" },
-  { "Lab 10: IPv6" = "labs/ipv6.md" },
-  { "Lab 11: Site-to-site VPN" = "labs/vpn.md" },
+  { "Lab 4: Dijkstra" = "labs/dijkstra.md" },
+  { "Lab 5: BGP" = "labs/bgp.md" },
+  { "Lab 6: Spanning tree" = "labs/stp.md" },
+  { "Lab 7: NAT" = "labs/nat.md" },
+  { "Lab 8: Port forwarding" = "labs/port-forwarding.md" },
+  { "Lab 9: Failover" = "labs/failover.md" },
+  { "Lab 10: Firewall" = "labs/firewall.md" },
+  { "Lab 11: Bandwidth limit" = "labs/bandwidth.md" },
+  { "Lab 12: DNS" = "labs/dns.md" },
+  { "Lab 13: IPv6" = "labs/ipv6.md" },
+  { "Lab 14: Site-to-site VPN" = "labs/vpn.md" },
+  { "Lab 15: Physical routers" = "labs/physical.md" },
   { "Fix problems" = "troubleshooting.md" },
 ]
 extra_css = ["assets/guide.css"]

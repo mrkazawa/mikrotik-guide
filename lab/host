@@ -1,9 +1,11 @@
 #!/bin/bash
-# PC1 or PC2 (named after this command): own network, hostname, DHCP lease file
-# and resolv.conf.   pc1          -> interactive shell
-#                    pc1 'cmd'    -> run one command on PC1
+# A host of the lab (PC1, SERVER, ...), named after this command: own network,
+# hostname, DHCP lease file and resolv.conf.
+#   pc1          -> interactive shell on PC1
+#   pc1 'cmd'    -> run one command on PC1
 name=$(basename "$0")
 NAME=${name^^}
+ip netns list | grep -qw "^$name" || { echo "There is no $NAME in this lab." >&2; exit 1; }
 d=/var/lib/dhcp-$name
 mkdir -p "$d"; touch "$d/resolv.conf"
 inner="mount --bind $d /var/lib/dhcp; mount --bind $d/resolv.conf /etc/resolv.conf; hostname $NAME; cd /root;"

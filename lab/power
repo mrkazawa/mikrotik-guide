@@ -1,0 +1,9 @@
+#!/bin/bash
+# Freeze a router as if it crashed (its cables stay plugged in), or start it again.
+#   power off ISP1     power on ISP1
+set -e
+[ $# = 2 ] && [[ $1 == on || $1 == off ]] || { echo "usage: power off|on <router>" >&2; exit 1; }
+n=$(awk -v r="${2^^}" 'toupper($2)==r {print $1}' /run/lab/routers)
+[ -n "$n" ] || { echo "No router ${2^^} in this lab." >&2; exit 1; }
+if [ $1 = off ]; then echo stop; else echo cont; fi | socat - UNIX-CONNECT:/run/lab/r$n.mon >/dev/null
+echo "${2^^} is $([ $1 = off ] && echo 'off (frozen)' || echo 'on again')."

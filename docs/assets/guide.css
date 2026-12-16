@@ -26,3 +26,17 @@
 /* Wider reading area so screenshots stay legible. */
 .md-grid { max-width: 76rem; }
 .md-typeset a:has(> img.shot) { display: block; cursor: zoom-in; }
+
+/* Diagram parts added for the per-lab topologies (tools/topo.mjs). */
+.topo .box-t { fill: var(--md-default-fg-color); }
+.topo .sw { fill: #0f766e; }
+.topo .sw-t { fill: #fff; font-weight: 700; }
+.topo .hw { fill: var(--md-default-bg-color); stroke: var(--md-primary-fg-color); stroke-width: 3; }
+.topo .hw-t { fill: var(--md-primary-fg-color); font-weight: 700; }
+.topo .hub { fill: var(--md-default-fg-color--lightest); stroke: var(--md-default-fg-color--light); stroke-width: 1.5; }
+.topo .hub-t { fill: var(--md-default-fg-color--light); font-size: 13px; }
+.topo .zone { fill: none; stroke: var(--md-default-fg-color--lighter); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.topo .zone-t { fill: var(--md-default-fg-color--light); font-size: 14px; font-weight: 600; }
+.topo .cost { fill: #d9480f; font-size: 22px; font-weight: 700; }
+.topo .tun { fill: none; stroke: #d9480f; stroke-width: 2.5; stroke-dasharray: 8 6; }
+.topo .port, .topo .net, .topo .cost { paint-order: stroke; stroke: var(--md-default-bg-color); stroke-width: 5px; stroke-linejoin: round; }

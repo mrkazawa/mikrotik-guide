@@ -1,68 +1,111 @@
-# Lab 6: Port forwarding
+# Lab 8: Port forwarding
 
-Behind NAT, nobody outside can start a connection to PC1. **Port forwarding** (destination NAT) publishes one service: connections to a port on the router's outside address are sent on to a host inside.
+The office's web server has a private address. With NAT masquerade (as in [Lab 7](nat.md)) it can reach the internet, but nobody on the internet can reach it. **Port forwarding** (destination NAT) publishes one service: connections to a port on the router's outside address are sent on to the server inside.
 
-Here PC1 runs a web server on port 80. You publish it as `http://10.0.12.1:8080` (R1's outside address, port 8080).
+<!-- topo -->
+<div class="topo">
+<svg viewBox="0 0 980 280" role="img" aria-label="SERVER eth0 to OFFICE ether2: 192.168.1.0/24; OFFICE ether3 to ISP ether2: 100.64.0.0/30; ISP ether3 to LAPTOP eth0: 203.0.113.0/24">
+<rect class="zone" x="20" y="20" width="440" height="240" rx="12"/>
+<text class="zone-t" x="32" y="42" text-anchor="start">Office</text>
+<rect class="zone" x="510" y="20" width="450" height="240" rx="12"/>
+<text class="zone-t" x="522" y="42" text-anchor="start">Internet</text>
+<line x1="100" y1="140" x2="350" y2="140"/>
+<text class="port" x="165" y="132" text-anchor="middle">eth0</text>
+<text class="port" x="277" y="132" text-anchor="middle">ether2</text>
+<text class="net" x="225" y="180" text-anchor="middle">192.168.1.0/24</text>
+<line x1="350" y1="140" x2="620" y2="140"/>
+<text class="port" x="423" y="132" text-anchor="middle">ether3</text>
+<text class="port" x="547" y="132" text-anchor="middle">ether2</text>
+<text class="net" x="485" y="180" text-anchor="middle">100.64.0.0/30</text>
+<line x1="620" y1="140" x2="860" y2="140"/>
+<text class="port" x="693" y="132" text-anchor="middle">ether3</text>
+<text class="port" x="795" y="132" text-anchor="middle">eth0</text>
+<text class="net" x="740" y="180" text-anchor="middle">203.0.113.0/24</text>
+<rect class="box" x="54" y="117" width="92" height="46" rx="6"/>
+<text class="box-t" x="100" y="146" text-anchor="middle">SERVER</text>
+<rect class="rt" x="304" y="117" width="92" height="46" rx="10"/>
+<text class="rt-t" x="350" y="146" text-anchor="middle">OFFICE</text>
+<rect class="rt" x="574" y="117" width="92" height="46" rx="10"/>
+<text class="rt-t" x="620" y="146" text-anchor="middle">ISP</text>
+<rect class="box" x="814" y="117" width="92" height="46" rx="6"/>
+<text class="box-t" x="860" y="146" text-anchor="middle">LAPTOP</text>
+<text class="port" x="100" y="185" text-anchor="middle">192.168.1.10</text>
+<text class="port" x="860" y="185" text-anchor="middle">203.0.113.50</text>
+</svg>
+</div>
+<!-- /topo -->
+
+| Device | Port | Address |
+| --- | --- | --- |
+| SERVER | eth0 | `192.168.1.10/24`, gateway `192.168.1.1` |
+| OFFICE | ether2 | `192.168.1.1/24` |
+| OFFICE | ether3 | `100.64.0.2/30` (the office's public address), default route to the ISP, masquerade |
+| ISP | ether2 / ether3 | `100.64.0.1/30` / `203.0.113.1/24` |
+| LAPTOP | eth0 | `203.0.113.50/24`, somewhere on the internet |
 
 ## Start
-
-Start a fresh lab for this lab number, then log in to the routers as in [Set up the lab](../setup.md#log-in-to-webfig).
 
 ```powershell
 docker rm -f mikrotik-lab
 ```
 
 ```powershell
-docker run -d --name mikrotik-lab --privileged -e LAB=6 -p 8081-8083:8081-8083 ghcr.io/mrkazawa/mikrotik-lab
+docker run -d --name mikrotik-lab --privileged -e LAB=8 -p 8081-8085:8081-8085 ghcr.io/mrkazawa/mikrotik-lab
 ```
 
-Wait for `Lab 6 ready` in `docker logs -f mikrotik-lab`.
+Wait for `Lab 8 ready.` in `docker logs -f mikrotik-lab`, then [log in](../setup.md#log-in-to-webfig) to OFFICE (<http://localhost:8081>).
 
-The routers start where [Lab 5](nat.md) ends: R1 masquerades PC1's network, and R2 and R3 do not know `192.168.1.0/24`.
-
-## The problem
-
-On PC2, open R1's outside address on port 8080. It fails (`exit code 7`: connection refused):
+On the laptop (`docker exec -it mikrotik-lab laptop`), try the office's public address on port 8080. It fails (`exit code 7`: connection refused):
 
 ```bash
-curl -m 5 http://10.0.12.1:8080; echo "exit code $?"
+curl -m 5 http://100.64.0.2:8080; echo "exit code $?"
 ```
 
-## Destination NAT on R1
+We use port 8080 outside because port 80 on OFFICE is its own WebFig.
 
-All steps on **R1**.
+## Destination NAT
 
-1. Click **IP → Firewall**, the **NAT** tab, then **New**. The masquerade rule from Lab 5 is already listed.
+All steps on **OFFICE**.
 
-    [![NAT tab with the masquerade rule, New](../img/fwd-1-nat-tab.png){ .shot }](../img/fwd-1-nat-tab.png)
+1. Click **IP → Firewall → NAT**. The **masquerade** rule is already there. Click **New**.
+
+    [![NAT tab with masquerade, New](../img/fwd-1-nat-tab.png){ .shot }](../img/fwd-1-nat-tab.png)
 
 2. **Chain**: **dstnat** (change the destination address).
-3. Click **+** next to **Dst. Address** and type `10.0.12.1`.
-4. Click **+** next to **Protocol** and choose **tcp**.
+3. Click **+** next to **Dst. Address** and type `100.64.0.2`.
+4. **Protocol**: **tcp** (click **+** first).
 5. Click **+** next to **Dst. Port** and type `8080`.
-6. Click **+** next to **In. Interface** and choose **ether3** (traffic arriving from outside).
+6. Click **+** next to **In. Interface** and choose **ether3**: only connections that come from the internet.
 
-    [![Destination NAT rule: match fields](../img/fwd-2-general.png){ .shot }](../img/fwd-2-general.png)
+    [![dstnat rule, General section](../img/fwd-2-general.png){ .shot }](../img/fwd-2-general.png)
 
-7. Click the **Action** section to open it. **Action**: **dst-nat**.
-8. Click **+** next to **To Addresses** and type `192.168.1.200` (PC1).
-9. Click **+** next to **To Ports** and type `80`.
-10. Click **OK**.
+7. Click **Action** to open that section. **Action**: **dst-nat**.
+8. Click **+** next to **To Addresses** and type `192.168.1.10`. Click **+** next to **To Ports** and type `80`.
+9. Click **OK**.
 
-    [![Destination NAT rule: action dst-nat to PC1 port 80](../img/fwd-3-action.png){ .shot }](../img/fwd-3-action.png)
+    [![dstnat rule, Action section](../img/fwd-3-action.png){ .shot }](../img/fwd-3-action.png)
 
 ## Check
 
-On PC2, open the published address again:
+1. On the laptop, open the office's public address again:
 
-```bash
-curl http://10.0.12.1:8080
-```
+    ```bash
+    curl http://100.64.0.2:8080
+    ```
 
-```text
-Hello from PC1
-```
+    ```text
+    Hello from SERVER
+    ```
 
-PC2 talks to R1 on port 8080; R1 hands the connection to PC1 on port 80.
+2. Unlike masquerade, destination NAT keeps the source: the server sees the laptop's real address. On the server (`docker exec -it mikrotik-lab server`), run `tcpdump -n -i eth0 tcp port 80`, then repeat the `curl` on the laptop:
 
-Next: [Lab 7: Firewall](firewall.md).
+    ```text
+    03:12:12.151131 IP 203.0.113.50.42564 > 192.168.1.10.80: Flags [S], seq 3185036918, win 64240, length 0
+    03:12:12.151148 IP 192.168.1.10.80 > 203.0.113.50.42564: Flags [S.], seq 1853059669, ack 3185036919, win 65160, length 0
+    ```
+
+3. On OFFICE, the **dst-nat** rule counts the connections.
+
+    [![dst-nat rule counters](../img/fwd-4-counters.png){ .shot }](../img/fwd-4-counters.png)
+
+Next: [Lab 9: Failover](failover.md).

@@ -7,7 +7,9 @@ import fs from 'node:fs';
 export const OUT = process.env.OUT || '/work/out';
 fs.mkdirSync(OUT, { recursive: true });
 
-export const ROUTER = { R1: 'http://localhost:8081', R2: 'http://localhost:8082', R3: 'http://localhost:8083' };
+export const ROUTER = { R1: 'http://localhost:8081', R2: 'http://localhost:8082', R3: 'http://localhost:8083', R4: 'http://localhost:8084', R5: 'http://localhost:8085',
+  // Stand-ins for the physical routers of Lab 15 (second container, ports 8091-8092 on the PC).
+  HW1: 'http://host.docker.internal:8091', HW2: 'http://host.docker.internal:8092' };
 const W = 1100, H = 700, TALL = 1500;
 
 export async function openBrowser() {

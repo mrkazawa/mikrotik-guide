@@ -62,7 +62,7 @@ Now repeat sections 1–3 on **R3** with the R3 column.
 
 ## 4. Get addresses on the PCs
 
-1. Open PC1 (see [Set up the lab](../setup.md#open-the-pc-terminals)) and ask for an address:
+1. Open PC1 (see [Set up the lab](../setup.md#open-the-host-terminals)) and ask for an address:
 
     ```bash
     dhclient -v eth0

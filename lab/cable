@@ -1,0 +1,27 @@
+#!/bin/bash
+# Pull out or plug back the cable between two devices of the lab.
+#   cable list            all cables
+#   cable cut R1 R2       pull the cable between R1 and R2 out (both ends go down)
+#   cable fix R1 R2       plug it back in
+set -e
+F=/run/lab/cables
+find_cable() {
+  local a=${1^^} b=${2^^}
+  awk -v a="$a" -v b="$b" '{u=toupper($2); if (u==a) A[$1]=1; if (u==b) B[$1]=1} END {for (c in A) if (c in B) print c}' $F
+}
+case $1 in
+  list|"")
+    awk '{ends[$1]=ends[$1] (ends[$1]?"  <->  ":"") $2 " " $3} END {for (c in ends) print ends[c]}' $F | sort ;;
+  cut|fix)
+    [ $# = 3 ] || { echo "usage: cable $1 <device> <device>" >&2; exit 1; }
+    c=$(find_cable "$2" "$3")
+    [ -n "$c" ] || { echo "No cable between ${2^^} and ${3^^}. See: cable list" >&2; exit 1; }
+    state=on; [ $1 = cut ] && state=off
+    while read -r cab dev port kind id nd; do
+      [ "$cab" = "$c" ] || continue
+      if [ $kind = router ]; then echo "set_link $nd $state" | socat - UNIX-CONNECT:/run/lab/r$id.mon >/dev/null
+      else ip link set "$nd" $([ $state = on ] && echo up || echo down); fi
+    done < $F
+    [ $1 = cut ] && echo "Cable ${2^^} - ${3^^} pulled out." || echo "Cable ${2^^} - ${3^^} plugged in." ;;
+  *) echo "usage: cable list | cable cut <device> <device> | cable fix <device> <device>" >&2; exit 1 ;;
+esac

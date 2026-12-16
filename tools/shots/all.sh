@@ -4,8 +4,8 @@ set -e
 cd "$(dirname "$0")"
 docker build -q -t mikrotik-lab ../../lab
 docker rm -f mikrotik-lab >/dev/null 2>&1 || true
-docker run -d --name mikrotik-lab --privileged -p 8081-8083:8081-8083 mikrotik-lab >/dev/null
-until docker logs mikrotik-lab 2>&1 | grep -q "ready. Open WebFig"; do
+docker run -d --name mikrotik-lab --privileged -e LAB=1 -p 8081-8085:8081-8085 mikrotik-lab >/dev/null
+until docker logs mikrotik-lab 2>&1 | grep -q "^Lab .* ready\.$"; do
   [ "$(docker inspect -f {{.State.Running}} mikrotik-lab)" = true ] || { docker logs mikrotik-lab; exit 1; }; sleep 5
 done
 for s in start bridge ip ipcheck dhcp; do ./run.sh guide.mjs $s; done

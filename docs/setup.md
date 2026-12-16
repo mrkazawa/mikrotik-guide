@@ -1,6 +1,6 @@
 # Set up the lab
 
-The lab runs in one Docker container: three real RouterOS 7 routers (MikroTik CHR) and two small Linux PCs, already cabled as in the [overview](index.md).
+Every lab runs in one Docker container: real RouterOS 7 routers (MikroTik CHR) and small Linux hosts (PCs, servers), already cabled for that lab. Each lab has its own network; the lab page shows it.
 
 ## Install Docker
 
@@ -15,10 +15,10 @@ The lab runs in one Docker container: three real RouterOS 7 routers (MikroTik CH
     docker rm -f mikrotik-lab
     ```
 
-2. Start the lab. `LAB=1` is Lab 1; use the lab's number for the others:
+2. Start the lab. `LAB=1` is Lab 1; each lab page gives its own command:
 
     ```powershell
-    docker run -d --name mikrotik-lab --privileged -e LAB=1 -p 8081-8083:8081-8083 ghcr.io/mrkazawa/mikrotik-lab
+    docker run -d --name mikrotik-lab --privileged -e LAB=1 -p 8081-8085:8081-8085 ghcr.io/mrkazawa/mikrotik-lab
     ```
 
 3. Watch the startup log:
@@ -27,23 +27,23 @@ The lab runs in one Docker container: three real RouterOS 7 routers (MikroTik CH
     docker logs -f mikrotik-lab
     ```
 
-4. Wait for this line (1–3 minutes), then press ++ctrl+c++ to stop watching:
+4. Wait for the **ready** line (1–3 minutes), then press ++ctrl+c++ to stop watching. Above it, the log lists the lab's routers with their WebFig address and the hosts with their IP address:
 
     ```text
-    Lab 1 ready. Open WebFig: R1 http://localhost:8081  R2 http://localhost:8082  R3 http://localhost:8083
+    Lab 1 network:
+      R1       WebFig http://localhost:8081
+      R2       WebFig http://localhost:8082
+      R3       WebFig http://localhost:8083
+      PC1
+      PC2
+    Lab 1 ready.
     ```
 
-| Router | WebFig address |
-| --- | --- |
-| R1 | <http://localhost:8081> |
-| R2 | <http://localhost:8082> |
-| R3 | <http://localhost:8083> |
-
-Lab 1 starts with routers as they come out of the box. Labs 2–11 start with the work of Lab 1 already done; each lab page says exactly what is set up.
+The first router is always on <http://localhost:8081>, the second on <http://localhost:8082>, up to <http://localhost:8085>.
 
 ## Log in to WebFig
 
-Do this for R1, R2 and R3, each in its own browser tab.
+Do this for every router of the lab, each in its own browser tab.
 
 1. Open the router's address. **Login** is `admin`. Leave **Password** empty. Click **Login**.
 
@@ -53,7 +53,7 @@ Do this for R1, R2 and R3, each in its own browser tab.
 
     [![Advanced button at the top right](img/start-advanced.png){ .shot }](img/start-advanced.png)
 
-3. Click **Interfaces** in the left menu. You see `ether1` to `ether5`. The bar at the top shows the router name (**R1**).
+3. Click **Interfaces** in the left menu. You see `ether1` and the lab ports. The bar at the top shows the router name (**R1**).
 
     [![Interfaces list with ether1 marked as management](img/start-interfaces.png){ .shot }](img/start-interfaces.png)
 
@@ -66,21 +66,27 @@ Do this for R1, R2 and R3, each in its own browser tab.
 
     Locked out anyway? [Start over](troubleshooting.md#start-over).
 
-## Open the PC terminals
+## Open the host terminals
 
-PC1 and PC2 are Linux machines inside the container. Open each one in its own terminal window:
+The PCs and servers are Linux machines inside the container. Open each one in its own terminal window, by its name in lower case:
 
 ```powershell
 docker exec -it mikrotik-lab pc1
 ```
 
-```powershell
-docker exec -it mikrotik-lab pc2
-```
+The prompt changes to `PC1$`. Type `exit` to leave. Every host runs a small web server (port 80, page `Hello from <NAME>`) and a speed-test server (`iperf3`, port 5201).
 
-The prompt changes to `PC1$` or `PC2$`. Type `exit` to leave.
+## Pull a cable, switch a router off
 
-Each PC runs a small web page server (port 80) and a speed-test server (`iperf3`, port 5201), used in later labs.
+Some labs break the network on purpose, to watch it heal. Run these in PowerShell (not on a host):
+
+| Command | What it does |
+| --- | --- |
+| `docker exec mikrotik-lab cable list` | Show every cable of the lab |
+| `docker exec mikrotik-lab cable cut R1 R2` | Pull out the cable between R1 and R2: both ports go down |
+| `docker exec mikrotik-lab cable fix R1 R2` | Plug it back in |
+| `docker exec mikrotik-lab power off ISP1` | Freeze ISP1, as if it crashed: its cables stay plugged in |
+| `docker exec mikrotik-lab power on ISP1` | Start it again |
 
 ## Stop and resume
 
