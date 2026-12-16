@@ -1,0 +1,42 @@
+/* WebFig screenshots: one frame style in both site themes. */
+.md-typeset img.shot {
+  display: block;
+  width: 100%;
+  margin: .6em 0 1.2em;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+}
+[data-md-color-scheme="slate"] .md-typeset img.shot {
+  border-color: #3a3f55;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+}
+
+/* Topology diagram follows the theme colours. */
+.topo { margin: 1em 0 1.5em; }
+.topo svg { width: 100%; height: auto; display: block; }
+.topo .box { fill: var(--md-default-bg-color); stroke: var(--md-default-fg-color--light); stroke-width: 1.5; }
+.topo .rt { fill: var(--md-primary-fg-color); }
+.topo .rt-t { fill: var(--md-primary-bg-color); font-weight: 700; }
+.topo text { fill: var(--md-default-fg-color); font: 17px var(--md-text-font-family, sans-serif); }
+.topo .port { fill: var(--md-default-fg-color--light); font-size: 14px; }
+.topo .net { fill: var(--md-accent-fg-color); font-size: 16px; font-weight: 600; }
+.topo line { stroke: var(--md-default-fg-color--light); stroke-width: 2; }
+.topo .mgmt { stroke-dasharray: 4 4; stroke: var(--md-default-fg-color--lighter); }
+
+/* Wider reading area so screenshots stay legible. */
+.md-grid { max-width: 76rem; }
+.md-typeset a:has(> img.shot) { display: block; cursor: zoom-in; }
+
+/* Diagram parts added for the per-lab topologies (tools/topo.mjs). */
+.topo .box-t { fill: var(--md-default-fg-color); }
+.topo .sw { fill: #0f766e; }
+.topo .sw-t { fill: #fff; font-weight: 700; }
+.topo .hw { fill: var(--md-default-bg-color); stroke: var(--md-primary-fg-color); stroke-width: 3; }
+.topo .hw-t { fill: var(--md-primary-fg-color); font-weight: 700; }
+.topo .hub { fill: var(--md-default-fg-color--lightest); stroke: var(--md-default-fg-color--light); stroke-width: 1.5; }
+.topo .hub-t { fill: var(--md-default-fg-color--light); font-size: 13px; }
+.topo .zone { fill: none; stroke: var(--md-default-fg-color--lighter); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.topo .zone-t { fill: var(--md-default-fg-color--light); font-size: 14px; font-weight: 600; }
+.topo .cost { fill: #d9480f; font-size: 22px; font-weight: 700; }
+.topo .tun { fill: none; stroke: #d9480f; stroke-width: 2.5; stroke-dasharray: 8 6; }
+.topo .port, .topo .net, .topo .cost { paint-order: stroke; stroke: var(--md-default-bg-color); stroke-width: 5px; stroke-linejoin: round; }

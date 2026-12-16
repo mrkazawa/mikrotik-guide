@@ -1,0 +1,1376 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Fifteen hands-on MikroTik labs in the browser (WebFig) on a Docker lab, each on its own network: static routing, RIP, OSPF, Dijkstra, BGP, spanning tree, NAT, port forwarding, failover, firewall, bandwidth limits, DNS, IPv6, WireGuard, and physical routers joined to the virtual ones.">
+      
+      
+      
+        <link rel="canonical" href="https://mrkazawa.github.io/mikrotik-guide/labs/firewall/">
+      
+      
+      
+      
+        <link rel="prev" href="../failover/">
+      
+      
+        <link rel="next" href="../bandwidth/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Lab 10: Firewall - MikroTik Network Labs</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/guide.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MikroTik Network Labs" class="md-header__button md-logo" aria-label="MikroTik Network Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MikroTik Network Labs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 10: Firewall
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/mrkazawa/mikrotik-guide" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mrkazawa/mikrotik-guide
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MikroTik Network Labs" class="md-nav__button md-logo" aria-label="MikroTik Network Labs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    MikroTik Network Labs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mrkazawa/mikrotik-guide" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mrkazawa/mikrotik-guide
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Set up the lab
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 1: Static routing
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Lab 1: Static routing
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lab1/remove-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1. Remove the bridge
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lab1/ip-addresses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2. IP addresses
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lab1/dhcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3. DHCP for the PCs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lab1/static-routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  4. Static routes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 2: RIP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ospf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 3: OSPF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dijkstra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 4: Dijkstra
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bgp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 5: BGP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 6: Spanning tree
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 7: NAT
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port-forwarding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 8: Port forwarding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../failover/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 9: Failover
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 10: Firewall
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 10: Firewall
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Start
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filter-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filter rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bandwidth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 11: Bandwidth limit
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 12: DNS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ipv6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 13: IPv6
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vpn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 14: Site-to-site VPN
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../physical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lab 15: Physical routers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fix problems
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Start
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filter-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filter rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="lab-10-firewall">Lab 10: Firewall<a class="headerlink" href="#lab-10-firewall" title="Permanent link">&para;</a></h1>
+<p>A <strong>firewall</strong> decides which packets may pass. This company's firewall FW has three networks: the <strong>LAN</strong> with the staff PCs, the <strong>DMZ</strong> (demilitarised zone) with a public web server, and the <strong>internet</strong>. The policy:</p>
+<table>
+<thead>
+<tr>
+<th>From \ To</th>
+<th>LAN</th>
+<th>DMZ web server</th>
+<th>Internet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN</td>
+<td>—</td>
+<td>allowed</td>
+<td>allowed</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>blocked</td>
+<td>—</td>
+<td>blocked</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>blocked</td>
+<td>web (TCP port 80) only</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The DMZ is blocked from the LAN on purpose: if someone breaks into the public server, they still cannot reach the staff PCs.</p>
+<p>Filter rules are checked <strong>from top to bottom</strong>; the first rule that matches decides. Rules in the <strong>forward</strong> chain see packets that pass <em>through</em> the router.</p>
+<!-- topo -->
+<div class="topo">
+<svg viewBox="0 0 1000 450" role="img" aria-label="PC1 eth0 to FW ether2: 192.168.1.0/24; FW ether3 to SERVER eth0: 172.16.0.0/24; FW ether4 to ISP ether2: 100.64.0.0/30; ISP ether3 to LAPTOP eth0: 203.0.113.0/24">
+<rect class="zone" x="20" y="100" width="270" height="200" rx="12"/>
+<text class="zone-t" x="32" y="122" text-anchor="start">LAN</text>
+<rect class="zone" x="330" y="290" width="260" height="150" rx="12"/>
+<text class="zone-t" x="342" y="312" text-anchor="start">DMZ</text>
+<rect class="zone" x="620" y="100" width="360" height="200" rx="12"/>
+<text class="zone-t" x="632" y="122" text-anchor="start">Internet</text>
+<line x1="100" y1="200" x2="460" y2="200"/>
+<text class="port" x="165" y="192" text-anchor="middle">eth0</text>
+<text class="port" x="387" y="192" text-anchor="middle">ether2</text>
+<text class="net" x="280" y="240" text-anchor="middle">192.168.1.0/24</text>
+<line x1="460" y1="200" x2="460" y2="380"/>
+<text class="port" x="447" y="240" text-anchor="middle">ether3</text>
+<text class="port" x="447" y="350" text-anchor="middle">eth0</text>
+<text class="net" x="474" y="296" text-anchor="start">172.16.0.0/24</text>
+<line x1="460" y1="200" x2="700" y2="200"/>
+<text class="port" x="533" y="192" text-anchor="middle">ether4</text>
+<text class="port" x="627" y="192" text-anchor="middle">ether2</text>
+<text class="net" x="580" y="240" text-anchor="middle">100.64.0.0/30</text>
+<line x1="700" y1="200" x2="890" y2="200"/>
+<text class="port" x="773" y="192" text-anchor="middle">ether3</text>
+<text class="port" x="825" y="192" text-anchor="middle">eth0</text>
+<text class="net" x="795" y="240" text-anchor="middle">203.0.113.0/24</text>
+<rect class="box" x="54" y="177" width="92" height="46" rx="6"/>
+<text class="box-t" x="100" y="206" text-anchor="middle">PC1</text>
+<rect class="rt" x="414" y="177" width="92" height="46" rx="10"/>
+<text class="rt-t" x="460" y="206" text-anchor="middle">FW</text>
+<rect class="box" x="414" y="357" width="92" height="46" rx="6"/>
+<text class="box-t" x="460" y="386" text-anchor="middle">SERVER</text>
+<rect class="rt" x="654" y="177" width="92" height="46" rx="10"/>
+<text class="rt-t" x="700" y="206" text-anchor="middle">ISP</text>
+<rect class="box" x="844" y="177" width="92" height="46" rx="6"/>
+<text class="box-t" x="890" y="206" text-anchor="middle">LAPTOP</text>
+<text class="port" x="600" y="395" text-anchor="middle">172.16.0.10</text>
+<text class="port" x="890" y="166" text-anchor="middle">203.0.113.50</text>
+</svg>
+</div>
+<!-- /topo -->
+
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Port</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC1</td>
+<td>eth0</td>
+<td>from DHCP (<code>192.168.1.100</code>–<code>200</code>)</td>
+</tr>
+<tr>
+<td>FW</td>
+<td>ether2 (LAN)</td>
+<td><code>192.168.1.1/24</code></td>
+</tr>
+<tr>
+<td>FW</td>
+<td>ether3 (DMZ)</td>
+<td><code>172.16.0.1/24</code></td>
+</tr>
+<tr>
+<td>FW</td>
+<td>ether4 (internet)</td>
+<td><code>100.64.0.2/30</code>, default route to the ISP</td>
+</tr>
+<tr>
+<td>SERVER</td>
+<td>eth0</td>
+<td><code>172.16.0.10/24</code></td>
+</tr>
+<tr>
+<td>ISP</td>
+<td>ether2 / ether3</td>
+<td><code>100.64.0.1/30</code> / <code>203.0.113.1/24</code>, routes to the LAN and DMZ</td>
+</tr>
+<tr>
+<td>LAPTOP</td>
+<td>eth0</td>
+<td><code>203.0.113.50/24</code>, somewhere on the internet</td>
+</tr>
+</tbody>
+</table>
+<p>There is no NAT in this lab: the ISP routes both company networks to FW, so only the firewall decides.</p>
+<h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="n">docker</span> <span class="nb">rm </span><span class="o">-f</span> <span class="n">mikrotik-lab</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">docker</span> <span class="n">run</span> <span class="n">-d</span> <span class="p">-</span><span class="n">-name</span> <span class="n">mikrotik-lab</span> <span class="p">-</span><span class="n">-privileged</span> <span class="n">-e</span> <span class="n">LAB</span><span class="p">=</span><span class="n">10</span> <span class="n">-p</span> <span class="n">8081</span><span class="p">-</span><span class="n">8085</span><span class="p">:</span><span class="n">8081</span><span class="p">-</span><span class="n">8085</span> <span class="n">ghcr</span><span class="p">.</span><span class="n">io</span><span class="p">/</span><span class="n">mrkazawa</span><span class="p">/</span><span class="n">mikrotik-lab</span>
+</code></pre></div>
+<p>Wait for <code>Lab 10 ready.</code> in <code>docker logs -f mikrotik-lab</code>, then <a href="../../setup/#log-in-to-webfig">log in</a> to FW (<a href="http://localhost:8081">http://localhost:8081</a>).</p>
+<p>Everything is routed and nothing is filtered yet. On the laptop (<code>docker exec -it mikrotik-lab laptop</code>), ping PC1: anybody on the internet can reach the staff PCs.</p>
+<div class="highlight"><pre><span></span><code>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">192</span>.168.1.200
+</code></pre></div>
+<h2 id="filter-rules">Filter rules<a class="headerlink" href="#filter-rules" title="Permanent link">&para;</a></h2>
+<p>Create four rules on <strong>FW</strong>, in this order. Every rule: <strong>Chain</strong> <strong>forward</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Comment</th>
+<th>Match</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>allow replies</code></td>
+<td><strong>Connection State</strong>: established, related</td>
+<td>accept</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>LAN to anywhere</code></td>
+<td><strong>In. Interface</strong>: ether2</td>
+<td>accept</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>web to DMZ server</code></td>
+<td><strong>Dst. Address</strong> <code>172.16.0.10</code>, <strong>Protocol</strong> tcp, <strong>Dst. Port</strong> <code>80</code></td>
+<td>accept</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>drop the rest</code></td>
+<td>nothing: matches every packet</td>
+<td>drop</td>
+</tr>
+</tbody>
+</table>
+<p>Rule 1 makes the firewall <strong>stateful</strong>: once a connection is allowed, its replies come back without needing their own rule.</p>
+<ol>
+<li>
+<p>Click <strong>IP → Firewall</strong>. In the <strong>Filter Rules</strong> tab, click <strong>New</strong>.</p>
+<p><a href="../../img/fw-1-filter-tab.png"><img alt="Filter Rules tab, New" class="shot" src="../../img/fw-1-filter-tab.png" /></a></p>
+</li>
+<li>
+<p>Rule 1: <strong>Comment</strong> <code>allow replies</code>. <strong>Chain</strong>: <strong>forward</strong>. Click <strong>+</strong> next to <strong>Connection State</strong> and tick <strong>established</strong> and <strong>related</strong>.</p>
+<p><a href="../../img/fw-2-rule1-general.png"><img alt="Rule 1, General section" class="shot" src="../../img/fw-2-rule1-general.png" /></a></p>
+</li>
+<li>
+<p>Click <strong>Action</strong> to open that section. <strong>Action</strong>: <strong>accept</strong>. Click <strong>OK</strong>.</p>
+<p><a href="../../img/fw-3-rule1-action.png"><img alt="Rule 1, Action accept" class="shot" src="../../img/fw-3-rule1-action.png" /></a></p>
+</li>
+<li>
+<p>Rule 2: <strong>New</strong>. <strong>Comment</strong> <code>LAN to anywhere</code>. <strong>Chain</strong> <strong>forward</strong>. <strong>In. Interface</strong>: <strong>ether2</strong> (click <strong>+</strong> first). <strong>Action</strong>: <strong>accept</strong>. Click <strong>OK</strong>.</p>
+<p><a href="../../img/fw-4-rule2-general.png"><img alt="Rule 2, General section" class="shot" src="../../img/fw-4-rule2-general.png" /></a></p>
+</li>
+<li>
+<p>Rule 3: <strong>New</strong>. <strong>Comment</strong> <code>web to DMZ server</code>. <strong>Chain</strong> <strong>forward</strong>. <strong>Dst. Address</strong> <code>172.16.0.10</code>, <strong>Protocol</strong> <strong>tcp</strong>, <strong>Dst. Port</strong> <code>80</code> (click <strong>+</strong> before each). <strong>Action</strong>: <strong>accept</strong>. Click <strong>OK</strong>.</p>
+<p><a href="../../img/fw-5-rule3-general.png"><img alt="Rule 3, General section" class="shot" src="../../img/fw-5-rule3-general.png" /></a></p>
+</li>
+<li>
+<p>Rule 4: <strong>New</strong>. <strong>Comment</strong> <code>drop the rest</code>. <strong>Chain</strong> <strong>forward</strong>. <strong>Action</strong>: <strong>drop</strong>. Click <strong>OK</strong>.</p>
+<p><a href="../../img/fw-6-rule4.png"><img alt="Rule 4, Action drop" class="shot" src="../../img/fw-6-rule4.png" /></a></p>
+</li>
+</ol>
+<p>The list must be in this order. If not, drag the rows by the handle in the <strong>#</strong> column.</p>
+<p><a href="../../img/fw-7-rules.png"><img alt="Four filter rules in order" class="shot" src="../../img/fw-7-rules.png" /></a></p>
+<div class="admonition warning">
+<p class="admonition-title">On a real router</p>
+<p>These rules are in the <strong>forward</strong> chain, so they never block your own access to the router. Rules in the <strong>input</strong> chain protect the router itself and can lock you out: turn on <strong>Safe Mode</strong> (top bar) before you change them. In this lab you manage the routers through ether1, which no rule touches.</p>
+</div>
+<h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
+<p>Test every cell of the policy table:</p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>Command</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC1</td>
+<td><code>curl http://172.16.0.10</code></td>
+<td><code>Hello from SERVER</code></td>
+</tr>
+<tr>
+<td>PC1</td>
+<td><code>ping -c 3 203.0.113.50</code></td>
+<td>replies</td>
+</tr>
+<tr>
+<td>LAPTOP</td>
+<td><code>curl http://172.16.0.10</code></td>
+<td><code>Hello from SERVER</code></td>
+</tr>
+<tr>
+<td>LAPTOP</td>
+<td><code>ping -c 3 -W 2 172.16.0.10</code></td>
+<td>no replies: only web is open</td>
+</tr>
+<tr>
+<td>LAPTOP</td>
+<td><code>ping -c 3 -W 2 192.168.1.200</code></td>
+<td>no replies</td>
+</tr>
+<tr>
+<td>SERVER</td>
+<td><code>ping -c 3 -W 2 192.168.1.200</code></td>
+<td>no replies: the DMZ cannot reach the LAN</td>
+</tr>
+</tbody>
+</table>
+<p>Open the server with <code>docker exec -it mikrotik-lab server</code>.</p>
+<p>On FW, the <strong>drop the rest</strong> rule counts what it blocked:</p>
+<p><a href="../../img/fw-8-counters.png"><img alt="Counters of the drop rule" class="shot" src="../../img/fw-8-counters.png" /></a></p>
+<p>Try it: move rule 4 to the top and test again. Everything is blocked, even PC1: the first match decides. Move it back to the bottom.</p>
+<p>Next: <a href="../bandwidth/">Lab 11: Bandwidth limit</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../failover/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Lab 9: Failover">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Lab 9: Failover
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../bandwidth/" class="md-footer__link md-footer__link--next" aria-label="Next: Lab 11: Bandwidth limit">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Lab 11: Bandwidth limit
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","navigation.footer","navigation.top","navigation.tracking","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>
